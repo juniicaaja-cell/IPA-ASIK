@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Dunia IPA - Kelas 3 & 4 SD</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito untuk kesan ceria dan ramah anak -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti untuk efek perayaan kuis -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'ipa-blue': '#3B82F6',
+                        'ipa-green': '#10B981',
+                        'ipa-yellow': '#F59E0B',
+                        'ipa-purple': '#8B5CF6',
+                        'ipa-pink': '#EC4899',
+                        'ipa-bg': '#F0F9FF'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        /* Animasi Mengambang Halus */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 3.5s ease-in-out 1.5s infinite;
+        }
+
+        /* Efek Tombol 3D Ramah Anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        /* Transisi Tab & Konten */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Kartu Flip untuk Fakta Seru */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- NAVBAR / HEADER -->
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-sky-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo -->
+            <button onclick="navigateTo('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                <div class="w-11 h-11 bg-gradient-to-tr from-blue-500 to-cyan-400 rounded-2xl flex items-center justify-center text-2xl shadow-md group-hover:rotate-12 transition-transform">
+                    🔬
+                </div>
+                <div>
+                    <span class="font-display font-bold text-xl sm:text-2xl text-blue-600 block leading-none">Dunia IPA</span>
+                    <span class="text-xs font-bold text-amber-500 tracking-wide uppercase">Kelas 3 & 4 SD</span>
+                </div>
+            </button>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto justify-between sm:justify-end">
+                <button onclick="navigateTo('beranda')" id="nav-beranda" class="nav-btn px-3 py-2 rounded-xl font-display font-medium text-sm sm:text-base transition-all bg-blue-100 text-blue-700">
+                    🏠 Beranda
+                </button>
+                <button onclick="navigateTo('pengertian')" id="nav-pengertian" class="nav-btn px-3 py-2 rounded-xl font-display font-medium text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                    💡 Pengertian
+                </button>
+                <button onclick="navigateTo('materi')" id="nav-materi" class="nav-btn px-3 py-2 rounded-xl font-display font-medium text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                    📚 Materi
+                </button>
+                <button onclick="navigateTo('kesimpulan')" id="nav-kesimpulan" class="nav-btn px-3 py-2 rounded-xl font-display font-medium text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                    🌟 Kesimpulan
+                </button>
+                <button onclick="navigateTo('evaluasi')" id="nav-evaluasi" class="nav-btn px-3 py-2 rounded-xl font-display font-medium text-sm sm:text-base transition-all text-slate-600 hover:bg-slate-100">
+                    🎯 Kuis
+                </button>
+            </nav>
+
+            <!-- Penghitung Bintang / Poin Belajar -->
+            <div class="hidden md:flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-3.5 py-1.5 rounded-full">
+                <span class="text-xl">⭐</span>
+                <span class="font-display font-bold text-amber-700" id="star-counter">0 Bintang</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================================= -->
+        <!-- SECTION 0: BERANDA (HOME)                                 -->
+        <!-- ========================================================= -->
+        <section id="sec-beranda" class="page-section fade-in space-y-8">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-blue-500 via-sky-500 to-teal-400 rounded-3xl p-6 sm:p-10 text-white shadow-xl relative overflow-hidden border-4 border-white">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -right-10 -bottom-10 text-9xl opacity-20 select-none pointer-events-none">🌍</div>
+                <div class="absolute right-24 top-6 text-6xl opacity-20 select-none pointer-events-none animate-float">🚀</div>
+
+                <div class="grid md:grid-cols-12 gap-6 items-center relative z-10">
+                    <div class="md:col-span-7 space-y-4">
+                        <span class="inline-block bg-white/25 backdrop-blur-sm px-4 py-1.5 rounded-full text-sm font-bold tracking-wide">
+                            ✨ Halo Ilmuwan Cilik! Selamat Datang!
+                        </span>
+                        <h1 class="text-3xl sm:text-5xl font-display font-bold leading-tight drop-shadow-sm">
+                            Petualangan Seru Menjelajahi Dunia IPA!
+                        </h1>
+                        <p class="text-base sm:text-lg text-sky-50 font-medium leading-relaxed">
+                            Ayo pelajari rahasia alam di sekitar kita! Mulai dari tumbuhan, hewan, perubahan wujud benda, hingga gaya dan gerak dengan cara yang asyik dan interaktif.
+                        </p>
+                        <div class="pt-2 flex flex-wrap gap-3">
+                            <button onclick="navigateTo('pengertian')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-lg px-7 py-3.5 rounded-2xl flex items-center gap-2">
+                                Mulai Petualangan 🚀
+                            </button>
+                            <button onclick="navigateTo('evaluasi')" class="btn-3d bg-white/20 hover:bg-white/30 text-white border-2 border-white/50 font-display font-bold text-lg px-6 py-3.5 rounded-2xl">
+                                Langsung Kuis 🎯
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="bg-white/20 backdrop-blur-md p-6 rounded-3xl border-2 border-white/40 text-center max-w-xs animate-float-delayed">
+                            <div class="text-7xl sm:text-8xl mb-3">🧑‍🔬</div>
+                            <p class="font-display font-semibold text-lg">Siap mengumpulkan bintang ilmu pengetahuan hari ini?</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Peta Belajar (Quick Cards) -->
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-display font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span>🗺️</span> Peta Petualangan Belajar Kita
+                </h2>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- Card 1 -->
+                    <div onclick="navigateTo('pengertian')" class="cursor-pointer bg-white rounded-3xl p-6 border-b-8 border-amber-400 shadow-md hover:-translate-y-1.5 transition-all group">
+                        <div class="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            💡
+                        </div>
+                        <span class="text-xs font-extrabold text-amber-500 uppercase tracking-wider">Langkah 1</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1 mb-2">Pengertian IPA</h3>
+                        <p class="text-slate-600 text-sm">Kenalan dulu yuk, apa sih Ilmu Pengetahuan Alam itu dan mengapa seru dipelajari?</p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div onclick="navigateTo('materi')" class="cursor-pointer bg-white rounded-3xl p-6 border-b-8 border-emerald-400 shadow-md hover:-translate-y-1.5 transition-all group">
+                        <div class="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            🌱
+                        </div>
+                        <span class="text-xs font-extrabold text-emerald-500 uppercase tracking-wider">Langkah 2</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1 mb-2">Materi Utama</h3>
+                        <p class="text-slate-600 text-sm">4 topik seru kelas 3 & 4: Tumbuhan, Daur Hidup Hewan, Wujud Benda, dan Gaya.</p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div onclick="navigateTo('kesimpulan')" class="cursor-pointer bg-white rounded-3xl p-6 border-b-8 border-purple-400 shadow-md hover:-translate-y-1.5 transition-all group">
+                        <div class="w-14 h-14 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            🌟
+                        </div>
+                        <span class="text-xs font-extrabold text-purple-500 uppercase tracking-wider">Langkah 3</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1 mb-2">Kesimpulan</h3>
+                        <p class="text-slate-600 text-sm">Ringkasan pintar yang mudah diingat sebelum kamu menghadapi tantangan kuis!</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div onclick="navigateTo('evaluasi')" class="cursor-pointer bg-white rounded-3xl p-6 border-b-8 border-pink-400 shadow-md hover:-translate-y-1.5 transition-all group">
+                        <div class="w-14 h-14 bg-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                            🏆
+                        </div>
+                        <span class="text-xs font-extrabold text-pink-500 uppercase tracking-wider">Langkah 4</span>
+                        <h3 class="text-xl font-display font-bold text-slate-800 mt-1 mb-2">Kuis Evaluasi</h3>
+                        <p class="text-slate-600 text-sm">Uji kemampuanmu dengan 8 soal seru dan raih gelar Ilmuwan Cilik Hebat!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 1: PENGERTIAN IPA                                 -->
+        <!-- ========================================================= -->
+        <section id="sec-pengertian" class="page-section hidden fade-in space-y-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-amber-200">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <div class="w-28 h-28 sm:w-36 sm:h-36 bg-amber-100 rounded-3xl flex items-center justify-center text-6xl sm:text-7xl shrink-0 border-4 border-amber-300 animate-float">
+                        🔍
+                    </div>
+                    <div class="space-y-3 text-center md:text-left">
+                        <span class="bg-amber-100 text-amber-700 font-bold px-3 py-1 rounded-full text-sm">Bab 1: Mengenal IPA</span>
+                        <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-800">Apa itu IPA (Ilmu Pengetahuan Alam)?</h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            <strong>IPA</strong> adalah ilmu yang mempelajari tentang <strong>alam semesta dan segala isinya</strong>. Melalui IPA, kita belajar memahami makhluk hidup (manusia, hewan, tumbuhan) serta benda-benda mati (air, udara, batu, matahari) dan bagaimana semuanya saling berhubungan!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mengapa kita belajar IPA? -->
+                <div class="mt-8 bg-sky-50 rounded-2xl p-5 border-2 border-sky-200">
+                    <h3 class="font-display font-bold text-xl text-sky-800 mb-3">🤔 Mengapa Kita Harus Belajar IPA?</h3>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex items-start gap-3">
+                            <span class="text-2xl">🌱</span>
+                            <p class="text-sm font-semibold text-slate-700">Tahu cara merawat tumbuhan dan hewan peliharaan dengan baik.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex items-start gap-3">
+                            <span class="text-2xl">🌦️</span>
+                            <p class="text-sm font-semibold text-slate-700">Mengerti mengapa hujan turun, es mencair, dan benda bisa bergerak.</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl shadow-sm flex items-start gap-3">
+                            <span class="text-2xl">🌍</span>
+                            <p class="text-sm font-semibold text-slate-700">Menjadi anak yang peduli dan menjaga kelestarian bumi kita.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Interaktif: Klik untuk Membuka Fakta Seru -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-2xl font-display font-bold text-slate-800">✨ Kartu Fakta Seru IPA (Klik Kartunya!)</h3>
+                    <span class="text-sm font-bold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Tap untuk membalik 🔄</span>
+                </div>
+
+                <div class="grid sm:grid-cols-3 gap-5">
+                    <!-- Flip Card 1 -->
+                    <div class="flip-card h-52" onclick="flipCard(this, 1)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-gradient-to-br from-emerald-400 to-teal-500 rounded-3xl p-6 text-white flex flex-col items-center justify-center text-center shadow-md border-4 border-white">
+                                <span class="text-5xl mb-2">🌻</span>
+                                <h4 class="font-display font-bold text-xl">Fakta Tumbuhan</h4>
+                                <p class="text-xs mt-2 bg-white/20 px-3 py-1 rounded-full">Klik untuk lihat rahasia!</p>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-3xl p-6 text-slate-800 flex flex-col items-center justify-center text-center shadow-md border-4 border-emerald-400">
+                                <p class="font-bold text-emerald-600 mb-1">Tahukah Kamu?</p>
+                                <p class="text-sm font-semibold">Tumbuhan bisa "memasak" makanannya sendiri menggunakan cahaya matahari! Proses ini disebut <strong>Fotosintesis</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flip Card 2 -->
+                    <div class="flip-card h-52" onclick="flipCard(this, 2)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-gradient-to-br from-amber-400 to-orange-500 rounded-3xl p-6 text-white flex flex-col items-center justify-center text-center shadow-md border-4 border-white">
+                                <span class="text-5xl mb-2">🦋</span>
+                                <h4 class="font-display font-bold text-xl">Fakta Hewan</h4>
+                                <p class="text-xs mt-2 bg-white/20 px-3 py-1 rounded-full">Klik untuk lihat rahasia!</p>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-3xl p-6 text-slate-800 flex flex-col items-center justify-center text-center shadow-md border-4 border-amber-400">
+                                <p class="font-bold text-amber-600 mb-1">Keren Banget!</p>
+                                <p class="text-sm font-semibold">Kupu-kupu merasakan rasa makanan bukan dengan lidah, melainkan menggunakan <strong>kakinya</strong> saat hinggap di bunga!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flip Card 3 -->
+                    <div class="flip-card h-52" onclick="flipCard(this, 3)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-gradient-to-br from-blue-400 to-indigo-500 rounded-3xl p-6 text-white flex flex-col items-center justify-center text-center shadow-md border-4 border-white">
+                                <span class="text-5xl mb-2">💧</span>
+                                <h4 class="font-display font-bold text-xl">Fakta Air</h4>
+                                <p class="text-xs mt-2 bg-white/20 px-3 py-1 rounded-full">Klik untuk lihat rahasia!</p>
+                            </div>
+                            <div class="flip-card-back bg-white rounded-3xl p-6 text-slate-800 flex flex-col items-center justify-center text-center shadow-md border-4 border-blue-400">
+                                <p class="font-bold text-blue-600 mb-1">Ajaibnya Air!</p>
+                                <p class="text-sm font-semibold">Air adalah satu-satunya zat di bumi yang bisa dengan mudah kita temui dalam 3 wujud: <strong>Es (Padat), Air (Cair), dan Uap (Gas)</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Lanjut -->
+            <div class="flex justify-end pt-2">
+                <button onclick="navigateTo('materi')" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-lg px-7 py-3.5 rounded-2xl flex items-center gap-2">
+                    Lanjut ke Materi Utama ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 2: MATERI UTAMA (4 MODUL INTERAKTIF)              -->
+        <!-- ========================================================= -->
+        <section id="sec-materi" class="page-section hidden fade-in space-y-6">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="bg-emerald-100 text-emerald-700 font-bold px-3.5 py-1 rounded-full text-sm">Bab 2: Eksplorasi Materi Kelas 3 & 4</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-800 mt-2">Pilih Topik Petualanganmu!</h2>
+                <p class="text-slate-600 mt-1">Klik salah satu topik di bawah ini untuk mencoba simulasi dan belajar interaktif.</p>
+            </div>
+
+            <!-- Tab Selector 4 Topik -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <button onclick="switchTopic('tumbuhan')" id="tab-tumbuhan" class="topic-tab p-4 rounded-2xl font-display font-bold text-left border-4 border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm transition-all flex items-center gap-3">
+                    <span class="text-3xl">🌿</span>
+                    <div>
+                        <div class="text-xs uppercase opacity-75">Topik 1</div>
+                        <div class="text-sm sm:text-base">Bagian Tumbuhan</div>
+                    </div>
+                </button>
+
+                <button onclick="switchTopic('hewan')" id="tab-hewan" class="topic-tab p-4 rounded-2xl font-display font-bold text-left border-4 border-transparent bg-white text-slate-600 hover:bg-amber-50 shadow-sm transition-all flex items-center gap-3">
+                    <span class="text-3xl">🦋</span>
+                    <div>
+                        <div class="text-xs uppercase opacity-75">Topik 2</div>
+                        <div class="text-sm sm:text-base">Daur Hidup Hewan</div>
+                    </div>
+                </button>
+
+                <button onclick="switchTopic('wujud')" id="tab-wujud" class="topic-tab p-4 rounded-2xl font-display font-bold text-left border-4 border-transparent bg-white text-slate-600 hover:bg-sky-50 shadow-sm transition-all flex items-center gap-3">
+                    <span class="text-3xl">🧊</span>
+                    <div>
+                        <div class="text-xs uppercase opacity-75">Topik 3</div>
+                        <div class="text-sm sm:text-base">Wujud Benda</div>
+                    </div>
+                </button>
+
+                <button onclick="switchTopic('gaya')" id="tab-gaya" class="topic-tab p-4 rounded-2xl font-display font-bold text-left border-4 border-transparent bg-white text-slate-600 hover:bg-purple-50 shadow-sm transition-all flex items-center gap-3">
+                    <span class="text-3xl">🧲</span>
+                    <div>
+                        <div class="text-xs uppercase opacity-75">Topik 4</div>
+                        <div class="text-sm sm:text-base">Gaya & Gerak</div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- KONTEN TOPIK 1: BAGIAN TUMBUHAN & FUNGSINYA -->
+            <div id="content-tumbuhan" class="topic-content bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-emerald-200 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-display font-bold text-emerald-700">🌿 Bagian Tumbuhan dan Fungsinya</h3>
+                        <p class="text-slate-600 text-sm sm:text-base">Klik tombol bagian tumbuhan di sebelah kiri untuk melihat tugas pentingnya!</p>
+                    </div>
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full">Materi Kelas 4 SD</span>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6 items-center">
+                    <!-- Tombol Pilihan Bagian Tumbuhan -->
+                    <div class="md:col-span-5 space-y-2.5">
+                        <button onclick="selectPlantPart('akar')" id="btn-plant-akar" class="plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-emerald-500 text-white shadow-md transition-all">
+                            <span class="text-2xl bg-white/20 w-10 h-10 rounded-xl flex items-center justify-center">🌱</span>
+                            <span>1. Akar Tumbuhan</span>
+                        </button>
+                        <button onclick="selectPlantPart('batang')" id="btn-plant-batang" class="plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-slate-100 hover:bg-emerald-100 text-slate-700 transition-all">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center">🪵</span>
+                            <span>2. Batang</span>
+                        </button>
+                        <button onclick="selectPlantPart('daun')" id="btn-plant-daun" class="plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-slate-100 hover:bg-emerald-100 text-slate-700 transition-all">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center">🍃</span>
+                            <span>3. Daun</span>
+                        </button>
+                        <button onclick="selectPlantPart('bunga')" id="btn-plant-bunga" class="plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-slate-100 hover:bg-emerald-100 text-slate-700 transition-all">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center">🌺</span>
+                            <span>4. Bunga</span>
+                        </button>
+                        <button onclick="selectPlantPart('buah')" id="btn-plant-buah" class="plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-slate-100 hover:bg-emerald-100 text-slate-700 transition-all">
+                            <span class="text-2xl bg-white w-10 h-10 rounded-xl flex items-center justify-center">🍎</span>
+                            <span>5. Buah & Biji</span>
+                        </button>
+                    </div>
+
+                    <!-- Panel Detail Penjelasan Tumbuhan -->
+                    <div class="md:col-span-7 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl p-6 sm:p-8 border-2 border-emerald-200 min-h-[300px] flex flex-col justify-center">
+                        <div id="plant-detail-box" class="space-y-4">
+                            <div class="flex items-center gap-4">
+                                <div id="plant-icon" class="text-6xl bg-white p-4 rounded-3xl shadow-sm border-2 border-emerald-200">🌱</div>
+                                <div>
+                                    <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">Fungsi Utama</span>
+                                    <h4 id="plant-title" class="text-2xl sm:text-3xl font-display font-bold text-slate-800">Akar Tumbuhan</h4>
+                                </div>
+                            </div>
+                            <p id="plant-desc" class="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
+                                Akar berada di dalam tanah. Tugas utamanya adalah <strong>menyerap air dan zat hara (mineral)</strong> dari dalam tanah, serta <strong>memperkokoh berdirinya tumbuhan</strong> agar tidak mudah tumbang tertiup angin!
+                            </p>
+                            <div class="bg-white/80 p-3.5 rounded-xl border border-emerald-200 text-sm text-emerald-900 font-semibold">
+                                💡 <span id="plant-example">Contoh: Akar tunggang pada pohon mangga, dan akar serabut pada pohon kelapa atau padi.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN TOPIK 2: DAUR HIDUP HEWAN (METAMORFOSIS) -->
+            <div id="content-hewan" class="topic-content hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-amber-200 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-display font-bold text-amber-600">🦋 Daur Hidup Hewan (Metamorfosis)</h3>
+                        <p class="text-slate-600 text-sm sm:text-base">Perubahan bentuk hewan sejak menetas hingga dewasa. Yuk pilih hewannya!</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="selectAnimal('kupukupu')" id="btn-animal-kupukupu" class="px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-500 text-white shadow-sm">
+                            🦋 Kupu-kupu (Sempurna)
+                        </button>
+                        <button onclick="selectAnimal('belalang')" id="btn-animal-belalang" class="px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-100 text-amber-800 hover:bg-amber-200">
+                            🦗 Belalang (Tidak Sempurna)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Penjelasan Singkat Jenis Metamorfosis -->
+                <div id="animal-intro" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 text-sm sm:text-base text-amber-900 font-semibold">
+                    ✨ <strong>Metamorfosis Sempurna:</strong> Mengalami 4 tahap perubahan bentuk yang sangat berbeda, yaitu <strong>Telur → Larva (Ulat) → Pupa (Kepompong) → Dewasa (Imago)</strong>.
+                </div>
+
+                <!-- Siklus Langkah demi Langkah -->
+                <div id="animal-stages" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Diisi via JavaScript -->
+                </div>
+            </div>
+
+            <!-- KONTEN TOPIK 3: WUJUD BENDA & PERUBAHANNYA (SIMULATOR INTERAKTIF) -->
+            <div id="content-wujud" class="topic-content hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-sky-200 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-display font-bold text-sky-600">🧊 Wujud Benda & Perubahannya</h3>
+                        <p class="text-slate-600 text-sm sm:text-base">Coba klik tombol <strong>Panaskan 🔥</strong> atau <strong>Dinginkan ❄️</strong> di laboratorium mini ini!</p>
+                    </div>
+                    <span class="bg-sky-100 text-sky-800 text-xs font-bold px-3 py-1.5 rounded-full">Simulasi Lab Mini 🧪</span>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-6 items-center">
+                    <!-- Area Simulasi Visual -->
+                    <div class="md:col-span-7 bg-gradient-to-b from-sky-100 to-blue-200 rounded-3xl p-6 border-4 border-sky-300 text-center relative overflow-hidden">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="bg-white/80 px-3 py-1 rounded-full text-xs font-extrabold text-sky-800" id="sim-temp-badge">Suhu: -5°C (Dingin)</span>
+                            <span class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-extrabold" id="sim-state-badge">Wujud: PADAT</span>
+                        </div>
+
+                        <!-- Objek Visual -->
+                        <div class="my-6 flex flex-col items-center justify-center h-40">
+                            <div id="sim-emoji" class="text-8xl transition-all duration-500 transform scale-100">🧊</div>
+                            <div id="sim-process-label" class="mt-3 bg-white px-4 py-1.5 rounded-full font-display font-bold text-blue-700 shadow-sm text-sm">
+                                Es Batu Beku
+                            </div>
+                        </div>
+
+                        <!-- Kontrol Tombol Panaskan & Dinginkan -->
+                        <div class="flex justify-center gap-4">
+                            <button onclick="changeMatterState('cool')" id="btn-cool" class="btn-3d bg-cyan-500 hover:bg-cyan-400 disabled:opacity-40 text-white font-display font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                                ❄️ Dinginkan
+                            </button>
+                            <button onclick="changeMatterState('heat')" id="btn-heat" class="btn-3d bg-orange-500 hover:bg-orange-400 disabled:opacity-40 text-white font-display font-bold px-5 py-3 rounded-2xl flex items-center gap-2">
+                                🔥 Panaskan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Penjelasan Proses Perubahan Wujud -->
+                    <div class="md:col-span-5 space-y-4">
+                        <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200">
+                            <h4 class="font-display font-bold text-lg text-slate-800 mb-2" id="sim-info-title">Apa yang sedang terjadi?</h4>
+                            <p class="text-slate-600 text-sm leading-relaxed" id="sim-info-desc">
+                                Saat ini air berada dalam wujud <strong>Padat (Es Batu)</strong>. Benda padat memiliki bentuk dan ukuran yang tetap. Coba klik tombol <strong>Panaskan 🔥</strong> untuk melihat apa yang terjadi jika es terkena panas!
+                            </p>
+                        </div>
+
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-1.5 text-xs sm:text-sm">
+                            <div class="font-bold text-amber-800">📖 Kamus Perubahan Wujud:</div>
+                            <p>• <strong>Mencair:</strong> Padat ➡️ Cair (Es dipanaskan)</p>
+                            <p>• <strong>Menguap:</strong> Cair ➡️ Gas (Air mendidih)</p>
+                            <p>• <strong>Mengembun:</strong> Gas ➡️ Cair (Uap didinginkan)</p>
+                            <p>• <strong>Membeku:</strong> Cair ➡️ Padat (Air dimasukkan freezer)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KONTEN TOPIK 4: GAYA DAN GERAK -->
+            <div id="content-gaya" class="topic-content hidden bg-white rounded-3xl p-6 sm:p-8 shadow-md border-4 border-purple-200 fade-in">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-display font-bold text-purple-700">🧲 Gaya dan Gerak di Sekitar Kita</h3>
+                        <p class="text-slate-600 text-sm sm:text-base"><strong>Gaya</strong> adalah tarikan atau dorongan yang dapat membuat benda bergerak, berhenti, atau berubah bentuk.</p>
+                    </div>
+                    <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1.5 rounded-full">Materi Kelas 3 & 4 SD</span>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <!-- Gaya Otot -->
+                    <div class="bg-purple-50 rounded-2xl p-5 border-2 border-purple-200 flex items-start gap-4 hover:shadow-md transition-shadow">
+                        <div class="text-4xl bg-white p-3 rounded-2xl shadow-sm">💪</div>
+                        <div>
+                            <h4 class="font-display font-bold text-xl text-purple-800">1. Gaya Otot</h4>
+                            <p class="text-sm text-slate-700 mt-1">Gaya yang dihasilkan oleh tenaga otot manusia atau hewan.</p>
+                            <div class="mt-2 bg-white px-3 py-1.5 rounded-lg text-xs font-bold text-purple-700">
+                                Contoh: Mendorong meja, menendang bola, kerbau menarik bajak.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gaya Gravitasi -->
+                    <div class="bg-blue-50 rounded-2xl p-5 border-2 border-blue-200 flex items-start gap-4 hover:shadow-md transition-shadow">
+                        <div class="text-4xl bg-white p-3 rounded-2xl shadow-sm">🍎</div>
+                        <div>
+                            <h4 class="font-display font-bold text-xl text-blue-800">2. Gaya Gravitasi Bumi</h4>
+                            <p class="text-sm text-slate-700 mt-1">Gaya tarik bumi yang membuat semua benda jatuh ke bawah.</p>
+                            <div class="mt-2 bg-white px-3 py-1.5 rounded-lg text-xs font-bold text-blue-700">
+                                Contoh: Buah apel jatuh dari pohon, bola yang dilempar selalu turun.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gaya Magnet -->
+                    <div class="bg-rose-50 rounded-2xl p-5 border-2 border-rose-200 flex items-start gap-4 hover:shadow-md transition-shadow">
+                        <div class="text-4xl bg-white p-3 rounded-2xl shadow-sm">🧲</div>
+                        <div>
+                            <h4 class="font-display font-bold text-xl text-rose-800">3. Gaya Magnet</h4>
+                            <p class="text-sm text-slate-700 mt-1">Gaya tarik atau tolak yang dimiliki benda magnet terhadap logam tertentu (besi/baja).</p>
+                            <div class="mt-2 bg-white px-3 py-1.5 rounded-lg text-xs font-bold text-rose-700">
+                                Contoh: Magnet menarik paku, pintu kulkas menutup rapat.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gaya Gesek -->
+                    <div class="bg-amber-50 rounded-2xl p-5 border-2 border-amber-200 flex items-start gap-4 hover:shadow-md transition-shadow">
+                        <div class="text-4xl bg-white p-3 rounded-2xl shadow-sm">🚲</div>
+                        <div>
+                            <h4 class="font-display font-bold text-xl text-amber-800">4. Gaya Gesek</h4>
+                            <p class="text-sm text-slate-700 mt-1">Gaya yang terjadi saat dua permukaan benda saling bersentuhan dan menghambat gerak.</p>
+                            <div class="mt-2 bg-white px-3 py-1.5 rounded-lg text-xs font-bold text-amber-700">
+                                Contoh: Rem sepeda menghentikan roda, sol sepatu agar tidak terpeleset.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Navigasi Bawah Materi -->
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="navigateTo('pengertian')" class="px-5 py-3 rounded-2xl font-display font-bold text-slate-600 bg-white hover:bg-slate-100 border-2 border-slate-200">
+                    ⬅️ Pengertian
+                </button>
+                <button onclick="navigateTo('kesimpulan')" class="btn-3d bg-purple-600 hover:bg-purple-500 text-white font-display font-bold text-lg px-7 py-3.5 rounded-2xl flex items-center gap-2">
+                    Lihat Kesimpulan ➡️
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 3: KESIMPULAN (SUMMARY)                           -->
+        <!-- ========================================================= -->
+        <section id="sec-kesimpulan" class="page-section hidden fade-in space-y-6">
+            <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+                <span class="bg-white/20 px-3.5 py-1 rounded-full text-sm font-bold">Bab 3: Ringkasan Pintar</span>
+                <h2 class="text-3xl sm:text-4xl font-display font-bold mt-2">🌟 Kesimpulan Pelajaran Kita Hari Ini</h2>
+                <p class="text-purple-100 mt-1 text-base sm:text-lg">Baca kembali 5 poin penting ini agar kamu siap 100% mengerjakan kuis!</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-5">
+                <!-- Poin 1 -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-amber-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 font-display font-bold text-2xl flex items-center justify-center shrink-0">1</div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">IPA Mempelajari Alam</h3>
+                        <p class="text-slate-600 text-sm mt-1 leading-relaxed">IPA membantu kita mengenal makhluk hidup dan benda tak hidup di alam semesta agar kita bisa menjaga bumi dengan baik.</p>
+                    </div>
+                </div>
+
+                <!-- Poin 2 -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-emerald-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 font-display font-bold text-2xl flex items-center justify-center shrink-0">2</div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">Setiap Bagian Tumbuhan Punya Tugas</h3>
+                        <p class="text-slate-600 text-sm mt-1 leading-relaxed">Akar menyerap air, batang menyalurkan makanan, daun tempat fotosintesis, bunga alat perkembangbiakan, dan buah melindungi biji.</p>
+                    </div>
+                </div>
+
+                <!-- Poin 3 -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-orange-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 font-display font-bold text-2xl flex items-center justify-center shrink-0">3</div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">Daur Hidup Hewan Berbeda-beda</h3>
+                        <p class="text-slate-600 text-sm mt-1 leading-relaxed">Metamorfosis sempurna melewati tahap kepompong (seperti kupu-kupu), sedangkan metamorfosis tidak sempurna tidak berkepompong (seperti belalang).</p>
+                    </div>
+                </div>
+
+                <!-- Poin 4 -->
+                <div class="bg-white p-6 rounded-3xl shadow-sm border-l-8 border-sky-400 flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 font-display font-bold text-2xl flex items-center justify-center shrink-0">4</div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">Wujud Benda Dapat Berubah</h3>
+                        <p class="text-slate-600 text-sm mt-1 leading-relaxed">Benda padat, cair, dan gas dapat berubah wujud karena dipanaskan (mencair, menguap) atau didinginkan (membeku, mengembun).</p>
+                    </div>
+                </div>
+
+                <!-- Poin 5 (Full width on md) -->
+                <div class="md:col-span-2 bg-white p-6 rounded-3xl shadow-sm border-l-8 border-purple-500 flex gap-4 items-start">
+                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 font-display font-bold text-2xl flex items-center justify-center shrink-0">5</div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-slate-800">Gaya Memengaruhi Gerak & Bentuk Benda</h3>
+                        <p class="text-slate-600 text-sm mt-1 leading-relaxed">Tarikan dan dorongan (seperti gaya otot, gravitasi, magnet, dan gesek) membuat benda diam menjadi bergerak, berhenti, atau berubah arah.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ajakan Kuis -->
+            <div class="bg-amber-100 border-4 border-amber-300 rounded-3xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4 text-center sm:text-left">
+                    <span class="text-5xl">🎯</span>
+                    <div>
+                        <h4 class="font-display font-bold text-xl text-amber-900">Sudah Paham Semuanya?</h4>
+                        <p class="text-amber-800 text-sm font-semibold">Ayo buktikan kehebatanmu dengan menjawab 8 soal kuis IPA!</p>
+                    </div>
+                </div>
+                <button onclick="navigateTo('evaluasi')" class="btn-3d bg-pink-500 hover:bg-pink-400 text-white font-display font-bold text-lg px-7 py-3.5 rounded-2xl shrink-0">
+                    Mulai Kuis Evaluasi 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SECTION 4: EVALUASI / KUIS INTERAKTIF                     -->
+        <!-- ========================================================= -->
+        <section id="sec-evaluasi" class="page-section hidden fade-in max-w-3xl mx-auto">
+            <!-- Container Kuis Aktif -->
+            <div id="quiz-container" class="bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-pink-200">
+                <!-- Header Kuis & Progress Bar -->
+                <div class="flex items-center justify-between mb-3">
+                    <span class="bg-pink-100 text-pink-700 font-display font-bold px-3.5 py-1 rounded-full text-sm" id="quiz-progress-text">
+                        Soal 1 dari 8
+                    </span>
+                    <span class="font-display font-bold text-amber-500 flex items-center gap-1">
+                        ⭐ Skor: <span id="quiz-live-score">0</span>
+                    </span>
+                </div>
+
+                <!-- Bar Kemajuan -->
+                <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden mb-6 border border-slate-200">
+                    <div id="quiz-progress-bar" class="bg-gradient-to-r from-pink-500 to-amber-400 h-full transition-all duration-300" style="width: 12.5%"></div>
+                </div>
+
+                <!-- Pertanyaan -->
+                <div class="mb-6">
+                    <span id="quiz-topic-badge" class="text-xs font-extrabold uppercase tracking-wider text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">Topik: Pengertian IPA</span>
+                    <h3 id="quiz-question" class="text-xl sm:text-2xl font-display font-bold text-slate-800 mt-2 leading-snug">
+                        Memuat pertanyaan...
+                    </h3>
+                </div>
+
+                <!-- Pilihan Jawaban -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Opsi tombol diisi oleh JavaScript -->
+                </div>
+
+                <!-- Kotak Umpan Balik (Feedback) -->
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl border-2">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-3xl">🎉</span>
+                        <div>
+                            <h4 id="feedback-title" class="font-display font-bold text-lg">Hebat! Jawabanmu Benar!</h4>
+                            <p id="feedback-explanation" class="text-sm mt-1 font-medium"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextQuestion()" id="btn-next-question" class="btn-3d bg-blue-600 hover:bg-blue-500 text-white font-display font-bold px-6 py-2.5 rounded-xl">
+                            Soal Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Container Hasil Akhir Kuis -->
+            <div id="quiz-result" class="hidden bg-white rounded-3xl p-8 text-center shadow-xl border-4 border-amber-300 space-y-6 fade-in">
+                <div class="text-7xl animate-bounce" id="result-trophy">🏆</div>
+                <div>
+                    <span class="bg-amber-100 text-amber-800 font-bold px-4 py-1 rounded-full text-sm">Evaluasi Selesai!</span>
+                    <h2 class="text-3xl sm:text-4xl font-display font-bold text-slate-800 mt-2" id="result-title">Luar Biasa, Ilmuwan Cilik!</h2>
+                    <p class="text-slate-600 mt-1" id="result-subtitle">Kamu telah menyelesaikan semua tantangan IPA hari ini.</p>
+                </div>
+
+                <!-- Kotak Nilai -->
+                <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-2 border-sky-200 rounded-3xl p-6 max-w-sm mx-auto">
+                    <div class="text-sm font-bold text-slate-500 uppercase">Nilai Akhir Kamu</div>
+                    <div class="text-5xl font-display font-bold text-blue-600 my-2" id="result-score">100</div>
+                    <div class="text-sm font-bold text-amber-600" id="result-correct-count">Benar 8 dari 8 soal</div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3 pt-2">
+                    <button onclick="restartQuiz()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        🔄 Ulangi Kuis
+                    </button>
+                    <button onclick="navigateTo('beranda')" class="btn-3d bg-blue-600 hover:bg-blue-500 text-white font-display font-bold px-6 py-3.5 rounded-2xl flex items-center gap-2">
+                        🏠 Kembali ke Beranda
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t-2 border-sky-100 py-5 mt-10 text-center text-sm text-slate-500">
+        <p class="font-semibold">🧪 Media Pembelajaran Interaktif IPA — Kelas 3 & 4 Sekolah Dasar</p>
+        <p class="text-xs mt-1">Belajar Sains Jadi Seru, Mudah, dan Menyenangkan!</p>
+    </footer>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT LOGIKA INTERAKTIF                              -->
+    <!-- ========================================================= -->
+    <script>
+        // --- 1. STATE APLIKASI ---
+        let starsEarned = 0;
+        const unlockedStars = new Set(); // Melacak aktivitas yang sudah memberi bintang
+
+        function addStars(amount, activityId) {
+            if (!unlockedStars.has(activityId)) {
+                unlockedStars.add(activityId);
+                starsEarned += amount;
+                const counterEl = document.getElementById('star-counter');
+                if (counterEl) {
+                    counterEl.textContent = `${starsEarned} Bintang`;
+                }
+            }
+        }
+
+        // --- 2. NAVIGASI HALAMAN ---
+        function navigateTo(sectionId) {
+            // Sembunyikan semua section
+            document.querySelectorAll('.page-section').forEach(sec => {
+                sec.classList.add('hidden');
+            });
+
+            // Tampilkan section tujuan
+            const target = document.getElementById(`sec-${sectionId}`);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Perbarui gaya tombol navbar aktif
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'text-blue-700', 'font-bold');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`nav-${sectionId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-blue-100', 'text-blue-700', 'font-bold');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            // Scroll halus ke atas
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Beri bintang jika mengunjungi kesimpulan
+            if (sectionId === 'kesimpulan') {
+                addStars(2, 'visit-kesimpulan');
+            }
+        }
+
+        // --- 3. FLIP CARD FAKTA SERU ---
+        function flipCard(cardElement, cardIndex) {
+            cardElement.classList.toggle('flipped');
+            addStars(1, `flip-card-${cardIndex}`);
+        }
+
+        // --- 4. NAVIGASI TAB MATERI UTAMA ---
+        function switchTopic(topicName) {
+            // Sembunyikan semua konten topik
+            document.querySelectorAll('.topic-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`content-${topicName}`).classList.remove('hidden');
+
+            // Reset gaya semua tab
+            const colorMap = {
+                'tumbuhan': ['border-emerald-500', 'bg-emerald-50', 'text-emerald-800'],
+                'hewan': ['border-amber-500', 'bg-amber-50', 'text-amber-800'],
+                'wujud': ['border-sky-500', 'bg-sky-50', 'text-sky-800'],
+                'gaya': ['border-purple-500', 'bg-purple-50', 'text-purple-800']
+            };
+
+            document.querySelectorAll('.topic-tab').forEach(tab => {
+                tab.className = 'topic-tab p-4 rounded-2xl font-display font-bold text-left border-4 border-transparent bg-white text-slate-600 hover:bg-slate-50 shadow-sm transition-all flex items-center gap-3';
+            });
+
+            const activeTab = document.getElementById(`tab-${topicName}`);
+            activeTab.classList.remove('border-transparent', 'bg-white', 'text-slate-600');
+            activeTab.classList.add(...colorMap[topicName]);
+
+            addStars(1, `topic-${topicName}`);
+        }
+
+        // --- 5. DATA & INTERAKSI TOPIK 1: BAGIAN TUMBUHAN ---
+        const plantData = {
+            akar: {
+                icon: '🌱',
+                title: 'Akar Tumbuhan',
+                desc: 'Akar berada di dalam tanah. Tugas utamanya adalah <strong>menyerap air dan zat hara (mineral)</strong> dari dalam tanah, serta <strong>memperkokoh berdirinya tumbuhan</strong> agar tidak mudah tumbang!',
+                example: 'Contoh: Akar tunggang pada pohon mangga, dan akar serabut pada pohon padi & kelapa.'
+            },
+            batang: {
+                icon: '🪵',
+                title: 'Batang Tumbuhan',
+                desc: 'Batang berfungsi sebagai <strong>penopang tubuh tumbuhan</strong> dan menjadi jalan pengangkut air dari akar menuju daun, serta menyalurkan hasil makanan dari daun ke seluruh tubuh tumbuhan.',
+                example: 'Contoh: Batang berkayu (pohon jati), batang basah (bayam), dan batang rumput (jagung).'
+            },
+            daun: {
+                icon: '🍃',
+                title: 'Daun (Dapur Tumbuhan)',
+                desc: 'Daun berwarna hijau karena mengandung zat hijau daun (<strong>klorofil</strong>). Daun berfungsi sebagai <strong>tempat memasak makanan (fotosintesis)</strong> dengan bantuan sinar matahari.',
+                example: 'Bentuk tulang daun bermacam-macam: menyirip (mangga), menjari (singkong), dan sejajar (pandan).'
+            },
+            bunga: {
+                icon: '🌺',
+                title: 'Bunga yang Indah',
+                desc: 'Bunga memiliki warna cerah dan harum untuk menarik perhatian serangga seperti lebah dan kupu-kupu. Bunga berfungsi sebagai <strong>alat perkembangbiakan tumbuhan</strong> (penyerbukan).',
+                example: 'Bagian bunga terdiri dari tangkai, kelopak, mahkota, benang sari, dan putik.'
+            },
+            buah: {
+                icon: '🍎',
+                title: 'Buah dan Biji',
+                desc: 'Buah berfungsi <strong>melindungi biji</strong> di dalamnya serta menyimpan cadangan makanan. Sedangkan <strong>biji</strong> merupakan bakal tumbuhan baru jika ditanam kembali di tanah.',
+                example: 'Contoh: Buah mangga, jeruk, dan semangka yang lezat kita makan!'
+            }
+        };
+
+        function selectPlantPart(part) {
+            const data = plantData[part];
+            document.getElementById('plant-icon').textContent = data.icon;
+            document.getElementById('plant-title').textContent = data.title;
+            document.getElementById('plant-desc').innerHTML = data.desc;
+            document.getElementById('plant-example').textContent = data.example;
+
+            // Update tombol aktif
+            document.querySelectorAll('.plant-btn').forEach(btn => {
+                btn.className = 'plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-slate-100 hover:bg-emerald-100 text-slate-700 transition-all';
+            });
+            const activeBtn = document.getElementById(`btn-plant-${part}`);
+            activeBtn.className = 'plant-btn w-full p-3.5 rounded-2xl font-display font-bold text-left flex items-center gap-3 bg-emerald-500 text-white shadow-md transition-all';
+        }
+
+        // --- 6. DATA & INTERAKSI TOPIK 2: DAUR HIDUP HEWAN ---
+        const animalData = {
+            kupukupu: {
+                intro: '✨ <strong>Metamorfosis Sempurna:</strong> Mengalami 4 tahap perubahan bentuk yang sangat berbeda, yaitu <strong>Telur → Larva (Ulat) → Pupa (Kepompong) → Dewasa (Imago)</strong>.',
+                stages: [
+                    { step: 'Tahap 1', emoji: '🥚', name: 'Telur', desc: 'Kupu-kupu bertelur di permukaan daun.' },
+                    { step: 'Tahap 2', emoji: '🐛', name: 'Larva (Ulat)', desc: 'Telur menetas menjadi ulat yang rakus makan daun.' },
+                    { step: 'Tahap 3', emoji: '🧶', name: 'Pupa (Kepompong)', desc: 'Ulat membungkus diri dan berpuasa di dalam kepompong.' },
+                    { step: 'Tahap 4', emoji: '🦋', name: 'Kupu-kupu Dewasa', desc: 'Kepompong terbuka dan keluarlah kupu-kupu bersayap indah!' }
+                ]
+            },
+            belalang: {
+                intro: '🌱 <strong>Metamorfosis Tidak Sempurna:</strong> Hanya mengalami 3 tahap tanpa fase kepompong, yaitu <strong>Telur → Nimfa (Belalang Muda) → Dewasa (Imago)</strong>.',
+                stages: [
+                    { step: 'Tahap 1', emoji: '🥚', name: 'Telur', desc: 'Belalang betina meletakkan telurnya di tanah atau daun.' },
+                    { step: 'Tahap 2', emoji: '🌱', name: 'Nimfa (Belalang Muda)', desc: 'Bentuknya sudah mirip induknya, tetapi ukurannya kecil dan belum bersayap.' },
+                    { step: 'Tahap 3', emoji: '🦗', name: 'Belalang Dewasa', desc: 'Nimfa berganti kulit beberapa kali hingga tumbuh sayap dan siap terbang!' }
+                ]
+            }
+        };
+
+        function selectAnimal(type) {
+            const data = animalData[type];
+            document.getElementById('animal-intro').innerHTML = data.intro;
+
+            const stagesContainer = document.getElementById('animal-stages');
+            // Atur jumlah kolom grid sesuai jumlah tahap (4 untuk kupu-kupu, 3 untuk belalang)
+            stagesContainer.className = type === 'kupukupu' 
+                ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'
+                : 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+
+            stagesContainer.innerHTML = data.stages.map(s => `
+                <div class="bg-amber-50/70 rounded-2xl p-5 border-2 border-amber-200 text-center flex flex-col items-center hover:-translate-y-1 transition-transform">
+                    <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full mb-3">${s.step}</span>
+                    <div class="text-6xl mb-3">${s.emoji}</div>
+                    <h4 class="font-display font-bold text-lg text-slate-800">${s.name}</h4>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1.5">${s.desc}</p>
+                </div>
+            `).join('');
+
+            // Update tombol tab hewan
+            const btnKupu = document.getElementById('btn-animal-kupukupu');
+            const btnBelalang = document.getElementById('btn-animal-belalang');
+            if (type === 'kupukupu') {
+                btnKupu.className = 'px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-500 text-white shadow-sm';
+                btnBelalang.className = 'px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-100 text-amber-800 hover:bg-amber-200';
+            } else {
+                btnBelalang.className = 'px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-500 text-white shadow-sm';
+                btnKupu.className = 'px-4 py-2 rounded-xl font-display font-bold text-sm bg-amber-100 text-amber-800 hover:bg-amber-200';
+            }
+        }
+        // Inisialisasi default hewan
+        selectAnimal('kupukupu');
+
+        // --- 7. SIMULATOR TOPIK 3: WUJUD BENDA ---
+        // State: 0 = Padat (Es), 1 = Cair (Air), 2 = Gas (Uap)
+        let matterLevel = 0;
+
+        const matterStates = [
+            {
+                temp: 'Suhu: -5°C (Dingin)',
+                stateBadge: 'Wujud: PADAT',
+                emoji: '🧊',
+                label: 'Es Batu Beku',
+                title: 'Wujud Padat (Es Batu)',
+                desc: 'Saat dingin, air membeku menjadi <strong>Es Batu (Padat)</strong>. Bentuknya tetap dan keras. Klik <strong>Panaskan 🔥</strong> untuk mencairkannya!'
+            },
+            {
+                temp: 'Suhu: 27°C (Normal)',
+                stateBadge: 'Wujud: CAIR',
+                emoji: '💧',
+                label: 'Air Cair (Proses Mencair / Mengembun)',
+                title: 'Wujud Cair (Air)',
+                desc: 'Es yang dipanaskan mengalami proses <strong>MENCAIR</strong> menjadi air! Benda cair bentuknya selalu mengikuti wadahnya. Coba panaskan lagi atau dinginkan!'
+            },
+            {
+                temp: 'Suhu: 100°C (Mendidih)',
+                stateBadge: 'Wujud: GAS',
+                emoji: '♨️',
+                label: 'Uap Air (Proses Menguap)',
+                title: 'Wujud Gas (Uap Air)',
+                desc: 'Air yang terus dipanaskan akan mendidih dan mengalami proses <strong>MENGUAP</strong> menjadi gas (uap air) yang terbang ke udara! Klik <strong>Dinginkan ❄️</strong> untuk mengembunkannya kembali.'
+            }
+        ];
+
+        function changeMatterState(action) {
+            if (action === 'heat' && matterLevel < 2) {
+                matterLevel++;
+            } else if (action === 'cool' && matterLevel > 0) {
+                matterLevel--;
+            }
+
+            const current = matterStates[matterLevel];
+            document.getElementById('sim-temp-badge').textContent = current.temp;
+            document.getElementById('sim-state-badge').textContent = current.stateBadge;
+            
+            const emojiEl = document.getElementById('sim-emoji');
+            emojiEl.classList.add('scale-50', 'opacity-0');
+            setTimeout(() => {
+                emojiEl.textContent = current.emoji;
+                emojiEl.classList.remove('scale-50', 'opacity-0');
+            }, 150);
+
+            document.getElementById('sim-process-label').textContent = current.label;
+            document.getElementById('sim-info-title').textContent = current.title;
+            document.getElementById('sim-info-desc').innerHTML = current.desc;
+
+            // Atur disable tombol batas atas/bawah
+            document.getElementById('btn-cool').disabled = (matterLevel === 0);
+            document.getElementById('btn-heat').disabled = (matterLevel === 2);
+
+            addStars(1, 'sim-matter-used');
+        }
+        // Set tombol cool disabled di awal
+        document.getElementById('btn-cool').disabled = true;
+
+        // --- 8. DATA & LOGIKA KUIS EVALUASI (8 SOAL) ---
+        const quizQuestions = [
+            {
+                topic: 'Pengertian IPA',
+                question: 'Apa kepanjangan dari IPA dan apa yang dipelajari di dalamnya?',
+                options: [
+                    'Ilmu Pengetahuan Alam, mempelajari tentang alam semesta dan makhluk hidup',
+                    'Ilmu Perhitungan Angka, mempelajari cara berhitung cepat',
+                    'Ilmu Pengetahuan Agama, mempelajari sejarah kerajaan',
+                    'Ilmu Permainan Anak, mempelajari cara bermain bola'
+                ],
+                correct: 0,
+                explanation: 'IPA adalah singkatan dari Ilmu Pengetahuan Alam yang mempelajari alam semesta beserta makhluk hidup dan benda di dalamnya.'
+            },
+            {
+                topic: 'Bagian Tumbuhan',
+                question: 'Bagian tumbuhan yang berada di dalam tanah dan berfungsi menyerap air serta zat hara adalah...',
+                options: [
+                    'Bunga',
+                    'Daun',
+                    'Akar',
+                    'Buah'
+                ],
+                correct: 2,
+                explanation: 'Akar bertugas menyerap air dan mineral dari dalam tanah sekaligus memperkokoh berdirinya tumbuhan.'
+            },
+            {
+                topic: 'Bagian Tumbuhan',
+                question: 'Proses tumbuhan memasak makanannya sendiri di daun dengan bantuan sinar matahari disebut...',
+                options: [
+                    'Metamorfosis',
+                    'Fotosintesis',
+                    'Penyerbukan',
+                    'Penguapan'
+                ],
+                correct: 1,
+                explanation: 'Fotosintesis terjadi di daun yang memiliki zat hijau daun (klorofil) dengan bantuan cahaya matahari.'
+            },
+            {
+                topic: 'Daur Hidup Hewan',
+                question: 'Urutan tahapan metamorfosis sempurna pada kupu-kupu yang benar adalah...',
+                options: [
+                    'Telur → Kepompong → Ulat → Kupu-kupu',
+                    'Ulat → Telur → Kepompong → Kupu-kupu',
+                    'Telur → Nimfa → Kupu-kupu',
+                    'Telur → Ulat (Larva) → Kepompong (Pupa) → Kupu-kupu'
+                ],
+                correct: 3,
+                explanation: 'Kupu-kupu mengalami 4 tahap: Telur menetas menjadi Ulat, lalu menjadi Kepompong, dan berubah menjadi Kupu-kupu indah.'
+            },
+            {
+                topic: 'Daur Hidup Hewan',
+                question: 'Hewan berikut ini yang mengalami metamorfosis TIDAK sempurna (tanpa tahap kepompong) adalah...',
+                options: [
+                    'Kupu-kupu',
+                    'Nyamuk',
+                    'Belalang',
+                    'Katak'
+                ],
+                correct: 2,
+                explanation: 'Belalang mengalami metamorfosis tidak sempurna karena hanya melewati tahap Telur → Nimfa (belalang muda) → Belalang dewasa.'
+            },
+            {
+                topic: 'Wujud Benda',
+                question: 'Ibu meletakkan es batu di atas meja. Lama-kelamaan es batu berubah menjadi air. Perubahan wujud ini disebut...',
+                options: [
+                    'Membeku',
+                    'Mencair',
+                    'Menguap',
+                    'Mengembun'
+                ],
+                correct: 1,
+                explanation: 'Mencair adalah perubahan wujud benda padat (es batu) menjadi benda cair (air) akibat terkena suhu panas.'
+            },
+            {
+                topic: 'Wujud Benda',
+                question: 'Saat memasak air hingga mendidih, terlihat asap putih keluar dari ceret. Air berubah menjadi uap karena proses...',
+                options: [
+                    'Menguap',
+                    'Membeku',
+                    'Menyublim',
+                    'Mencair'
+                ],
+                correct: 0,
+                explanation: 'Menguap adalah perubahan wujud dari benda cair (air) menjadi gas (uap air) saat dipanaskan.'
+            },
+            {
+                topic: 'Gaya & Gerak',
+                question: 'Buah mangga yang sudah matang jatuh dari pohonnya ke tanah. Peristiwa ini terjadi karena adanya...',
+                options: [
+                    'Gaya magnet',
+                    'Gaya gesek',
+                    'Gaya gravitasi bumi',
+                    'Gaya pegas'
+                ],
+                correct: 2,
+                explanation: 'Gaya gravitasi bumi adalah gaya tarik bumi yang menyebabkan semua benda selalu jatuh ke arah bawah.'
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let correctAnswersCount = 0;
+        let hasAnsweredCurrent = false;
+
+        function loadQuestion() {
+            hasAnsweredCurrent = false;
+            const q = quizQuestions[currentQuestionIdx];
+
+            // Update teks progress & bar
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQuestionIdx + 1} dari ${quizQuestions.length}`;
+            const percent = ((currentQuestionIdx + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+
+            // Tampilkan topik & pertanyaan
+            document.getElementById('quiz-topic-badge').textContent = `Topik: ${q.topic}`;
+            document.getElementById('quiz-question').textContent = q.question;
+
+            // Sembunyikan feedback
+            const feedbackBox = document.getElementById('quiz-feedback');
+            feedbackBox.classList.add('hidden');
+
+            // Render opsi jawaban
+            const optionsContainer = document.getElementById('quiz-options');
+            const letters = ['A', 'B', 'C', 'D'];
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectAnswer(${idx})" id="opt-btn-${idx}" class="quiz-opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition-all flex items-center gap-3.5 font-semibold text-slate-700">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-display font-bold flex items-center justify-center shrink-0 border border-slate-300">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base">${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (hasAnsweredCurrent) return;
+            hasAnsweredCurrent = true;
+
+            const q = quizQuestions[currentQuestionIdx];
+            const isCorrect = (selectedIndex === q.correct);
+            const feedbackBox = document.getElementById('quiz-feedback');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+
+            // Nonaktifkan semua tombol opsi dan beri warna hasil
+            document.querySelectorAll('.quiz-opt-btn').forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50');
+                if (idx === q.correct) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200');
+                    btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                }
+            });
+
+            if (isCorrect) {
+                correctAnswersCount++;
+                document.getElementById('quiz-live-score').textContent = Math.round((correctAnswersCount / quizQuestions.length) * 100);
+                addStars(2, `quiz-q-${currentQuestionIdx}`);
+
+                feedbackBox.className = 'mt-6 p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-900 fade-in';
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = 'Hebat! Jawabanmu Benar!';
+            } else {
+                feedbackBox.className = 'mt-6 p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-900 fade-in';
+                feedbackIcon.textContent = '💡';
+                feedbackTitle.textContent = 'Ups, Kurang Tepat! Yuk Simak Penjelasannya:';
+            }
+
+            feedbackExp.textContent = q.explanation;
+            feedbackBox.classList.remove('hidden');
+
+            // Ubah teks tombol jika soal terakhir
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.textContent = (currentQuestionIdx === quizQuestions.length - 1) ? 'Lihat Hasil Akhir 🏆' : 'Soal Berikutnya ➡️';
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIdx < quizQuestions.length - 1) {
+                currentQuestionIdx++;
+                loadQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resultBox = document.getElementById('quiz-result');
+            resultBox.classList.remove('hidden');
+
+            const finalScore = Math.round((correctAnswersCount / quizQuestions.length) * 100);
+            document.getElementById('result-score').textContent = finalScore;
+            document.getElementById('result-correct-count').textContent = `Benar ${correctAnswersCount} dari ${quizQuestions.length} soal`;
+
+            const titleEl = document.getElementById('result-title');
+            const subtitleEl = document.getElementById('result-subtitle');
+            const trophyEl = document.getElementById('result-trophy');
+
+            if (finalScore >= 80) {
+                trophyEl.textContent = '🏆';
+                titleEl.textContent = 'Luar Biasa, Ilmuwan Cilik Hebat!';
+                subtitleEl.textContent = 'Kamu sudah sangat menguasai materi IPA kelas 3 & 4!';
+                // Luncurkan konfeti perayaan
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                }
+            } else if (finalScore >= 60) {
+                trophyEl.textContent = '🌟';
+                titleEl.textContent = 'Bagus Sekali! Terus Berlatih!';
+                subtitleEl.textContent = 'Hasil yang baik! Kamu bisa mengulang kuis untuk mendapatkan nilai 100.';
+            } else {
+                trophyEl.textContent = '📚';
+                titleEl.textContent = 'Tetap Semangat Belajar!';
+                subtitleEl.textContent = 'Yuk baca kembali bagian Materi & Kesimpulan, lalu coba kuisnya lagi!';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIdx = 0;
+            correctAnswersCount = 0;
+            document.getElementById('quiz-live-score').textContent = '0';
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Muat soal pertama saat halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            loadQuestion();
+        });
+    </script>
+</body>
+</html>
